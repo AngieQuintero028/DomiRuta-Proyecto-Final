@@ -69,3 +69,58 @@ class ListaEnlazada(Generic[T]):
             actual = actual.siguiente # Si no es, avanzamos al siguiente nodo y sumamos uno a la posicion
             pos += 1
         return -1 # Si el ciclo termina y no encontramos nada, devolvemos -1
+
+    def insertar_en(self, pos: int, dato: T) -> None: # Define el self (la lista actual), pos (la posicion entera donde quieres meter el dato) y dato(el valor que vas a guardar)
+        # 0(n): Insertar un dato en la posicion indicada validando que exista.
+        if pos < 0 or pos > self.tamano: #Si la posicion es menor que 0 o mayor que el tamano actual de la lista. si es asi, no se puede insertar ahi
+            raise IndexError("Posicion fuera de rango para insertar") #detiene el metodo y lanza error
+
+        if pos == 0:
+            self.insertar_inicio(dato)
+            return
+        
+        if pos == self.tamano: # Si la posicion es igual al tamano actual (ej, la lista tiene 3 elementos y quieres ponerlo en la posicion 3), significa quie va al final
+            self.insertar_final(dato)
+            return
+
+        actual = self.cabeza # Si va en el medio, empieza a caminar desde el primer nodo de la lista
+        for _ in range (pos -1): #Repite el avance post - 1 veces porque para insertar en una posicion, necesito pararme en el nodo anterior a ese lugar para poder abrir espacio y enganchar el nuevo nodo
+            actual = actual.siguiente #En cada vuelta del ciclo, mueve actual al siguiente nodo
+
+        nuevo_nodo = nodo(dato)
+        nuevo_nodo.siguiente = actual.siguiente
+        actual.siguiente = nuevo_nodo
+        self.tamano += 1
+
+    def eliminar(self, dato: T)->bool:
+        # 0(n): Elimina la primera coincidencia del dato y retorna True o False
+        actual = self.cabeza # Empezamos revisando desde el primer nodo de la lista
+        anterior = None # Al principio no hay nodo anterior al primero
+
+        while actual is not None: # Recorremos la lista mientras queden nodos por mirar
+          if actual.dato == dato: # Preguntamos si este nodo tiene el dato que queremos borrar
+            if anterior is None: # Si anterior es None, el nodo a borrar es el primero (la cabeza)
+                  self.cabeza = actual.siguiente # La nueva cabeza pasa a ser el siguiente nodo
+                if self.cabeza is None: # Si la lista quedo totalmente vacia
+                  self._cola = None # Tambien dejamos la cola apuntando a None
+            else: # Si el nodo a borrar esta en el medio o al final
+                anterior.siguiente = actual.siguiente # Saltamos el nodo actual conectando el anterior con el siguiente
+                if actual.siguiente is None: # Si el nodo que borramos era el ultimo de la lista
+                    self._cola = anterior # El nodo anterior pasa a ser la nueva cola
+
+            self.tamano -= 1 # Restamos 1 al contador de tamano de la lista
+            return True # Devolvemos True porque si encontramos y borramos el dato
+        return False # Si terminamos de revisar todo y no estaba, devolvemos false
+
+    def __str__(self):
+        # 0(n): Convierte la lista en un texto legible para usar con print ()
+        if self.cabeza is None: #Si la lista nbo tiene elementos
+            return "[]" # Devolvemos unos corchetes vacios
+
+        elementos = [] #Creamos una lista temporal solo para armar el texto de salida
+        actual = self.cabeza # Empezamos a recorrer desde el primer nodo
+
+        while actual is not None: # Mientras exista un nodo actual por visitar
+            elementos.append(str(actual.dato)) # Convertimos el dato del nodo a texto y lo agregamos
+            actual = actual.siguiente # Pasamos al siguiente nodo en la cadena
+        return " -> ".join(elementos) # Unimos todos los textos separados por flechar
