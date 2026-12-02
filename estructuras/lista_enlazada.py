@@ -48,7 +48,7 @@ class ListaEnlazada(Generic[T]):
         self.tamano += 1 # Incrementamos el tamano total
 
     def obtener(self, pos:int) -> T:
-        # 0(n): Retorna el dato en la posicion indicada. Lanza IndexError si no es valida
+        # 0(n): Retorna el dato en la posicion indicada o lanza IndexError si no es valida
         if pos <0 or pos >= self.tamano: #Validamos que la posicion pedida no sea negativa ni mayor o igual al tamano total de la lista
             raise IndexError("La posicion esta fuera de rango en la lista enlazada")
 
