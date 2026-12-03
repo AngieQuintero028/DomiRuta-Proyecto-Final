@@ -100,7 +100,7 @@ class ListaEnlazada(Generic[T]):
         while actual is not None: # Recorremos la lista mientras queden nodos por mirar
           if actual.dato == dato: # Preguntamos si este nodo tiene el dato que queremos borrar
             if anterior is None: # Si anterior es None, el nodo a borrar es el primero (la cabeza)
-                  self.cabeza = actual.siguiente # La nueva cabeza pasa a ser el siguiente nodo
+                self.cabeza = actual.siguiente # La nueva cabeza pasa a ser el siguiente nodo
                 if self.cabeza is None: # Si la lista quedo totalmente vacia
                   self._cola = None # Tambien dejamos la cola apuntando a None
             else: # Si el nodo a borrar esta en el medio o al final
