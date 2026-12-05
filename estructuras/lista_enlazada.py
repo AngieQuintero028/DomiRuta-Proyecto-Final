@@ -11,7 +11,7 @@ class ListaEnlazada(Generic[T]):
 
 
     def esta_vacia(self) -> bool:
-        # 0(1): Retorna True si la cabeza es None (no hay elementos)
+        # O(1): Retorna True si la cabeza es None (no hay elementos)
         return self.cabeza is None
 
     """
@@ -20,11 +20,11 @@ class ListaEnlazada(Generic[T]):
     """
     
     def __len__(self) -> int:
-        # 0(1): Devuelve el numero total de elementos almacenados
+        # O(1): Devuelve el numero total de elementos almacenados
         return self.tamano
 
     def insertar_inicio(self, dato: T) -> None:
-        # 0(1): Agrega un nuevo elemento al inicio
+        # O(1): Agrega un nuevo elemento al inicio
         nuevo_nodo = nodo(dato) # Creamos un nuevo vagon o nodo que guarda el dato que pasaste por parametro
         nuevo_nodo.siguiente = self.cabeza #El puntero del nuevo nodo ahora apunta a donde antes apuntaba la cabeza. asi no perdemos la lista que ya teniamos
         self.cabeza = nuevo_nodo # Convertimos el nuevo nodo ahora en la nueva cabeza
@@ -35,7 +35,7 @@ class ListaEnlazada(Generic[T]):
         self.tamano += 1 # Sumamos uno al contador de tamano de la lista
 
     def insertar_final(self, dato: T) -> None:
-        # 0(1): Agrega un nuevo elemento al final usando el puntero _cola
+        # O(1): Agrega un nuevo elemento al final usando el puntero _cola
         nuevo_nodo = nodo(dato)
         if self.esta_vacia(): # Si la lista esta vacia, el nuevo nodo es tanto el primero como el ultimo
             self.cabeza = nuevo_nodo 
@@ -48,7 +48,7 @@ class ListaEnlazada(Generic[T]):
         self.tamano += 1 # Incrementamos el tamano total
 
     def obtener(self, pos:int) -> T:
-        # 0(n): Retorna el dato en la posicion indicada o lanza IndexError si no es valida
+        # O(n): Retorna el dato en la posicion indicada o lanza IndexError si no es valida
         if pos <0 or pos >= self.tamano: #Validamos que la posicion pedida no sea negativa ni mayor o igual al tamano total de la lista
             raise IndexError("La posicion esta fuera de rango en la lista enlazada")
 
@@ -59,7 +59,7 @@ class ListaEnlazada(Generic[T]):
         return actual.dato # type: ignore Devolvemos el valor que esta guardado en ese nodo
 
     def buscar(self, dato: T) -> int:
-        # 0(n): Retorna la posicion de la primera coincidencia del dato o -1 si no existe
+        # O(n): Retorna la posicion de la primera coincidencia del dato o -1 si no existe
         actual = self.cabeza #Arrancamos desde el inicio con el contador de posiciones en 0
         pos = 0
 
@@ -71,7 +71,7 @@ class ListaEnlazada(Generic[T]):
         return -1 # Si el ciclo termina y no encontramos nada, devolvemos -1
 
     def insertar_en(self, pos: int, dato: T) -> None: # Define el self (la lista actual), pos (la posicion entera donde quieres meter el dato) y dato(el valor que vas a guardar)
-        # 0(n): Insertar un dato en la posicion indicada validando que exista.
+        # O(n): Insertar un dato en la posicion indicada validando que exista.
         if pos < 0 or pos > self.tamano: #Si la posicion es menor que 0 o mayor que el tamano actual de la lista. si es asi, no se puede insertar ahi
             raise IndexError("Posicion fuera de rango para insertar") #detiene el metodo y lanza error
 
@@ -110,17 +110,24 @@ class ListaEnlazada(Generic[T]):
 
             self.tamano -= 1 # Restamos 1 al contador de tamano de la lista
             return True # Devolvemos True porque si encontramos y borramos el dato
+
+          anterior = actual
+          actual = actual.siguiente
+
         return False # Si terminamos de revisar todo y no estaba, devolvemos false
 
     def __str__(self):
-        # 0(n): Convierte la lista en un texto legible para usar con print ()
+        # O(n): Convierte la lista en un texto legible para usar con print ()
         if self.cabeza is None: #Si la lista nbo tiene elementos
             return "[]" # Devolvemos unos corchetes vacios
 
-        elementos = [] #Creamos una lista temporal solo para armar el texto de salida
+        resultado = "" # Usamos un texto vacío en lugar de una lista para cumplir la regla del proyecto
         actual = self.cabeza # Empezamos a recorrer desde el primer nodo
 
-        while actual is not None: # Mientras exista un nodo actual por visitar
-            elementos.append(str(actual.dato)) # Convertimos el dato del nodo a texto y lo agregamos
-            actual = actual.siguiente # Pasamos al siguiente nodo en la cadena
-        return " -> ".join(elementos) # Unimos todos los textos separados por flechar
+        while actual is not None: # Recorremos mientras haya nodos por visitar
+            if resultado != "": # Si ya agregamos al menos un dato antes, ponemos la flecha separadora
+                resultado += " -> "
+            resultado += str(actual.dato) # Convertimos el dato a texto y lo pegamos al final
+            actual = actual.siguiente # Avanzamos al siguiente nodo
+
+        return resultado # Devolvemos toda la cadena armada
