@@ -1,3 +1,5 @@
+from estructuras.cola import cola
+from estructuras.lista_enlazada import ListaEnlazada
 from typing import Any, Callable, Generic, List, Optional, Tuple, TypeVar  # Tipos para claridad y flexibilidad
 
 K = TypeVar("K")  # Tipo genérico para la clave de ordenamiento (por ejemplo, int o str)
@@ -155,3 +157,54 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
             return _hojas_rec(nodo.izquierdo) + _hojas_rec(nodo.derecho)
 
         return _hojas_rec(self._raiz)
+
+    def recorrido_preorden(self) -> ListaEnlazada[V]:
+        """Recorre el árbol en orden: raíz -> izquierda -> derecha."""
+        resultado: ListaEnlazada[V] = ListaEnlazada()
+
+        def _preorden_rec(nodo: Optional[_NodoBST[K, V]]) -> None:
+            # Caso base: rama vacía
+            if nodo is None:
+                return
+            # Caso recursivo: primero el nodo actual, luego izquierda y derecha
+            resultado.insertar_final(nodo.valor)
+            _preorden_rec(nodo.izquierdo)
+            _preorden_rec(nodo.derecho)
+
+        _preorden_rec(self._raiz)
+        return resultado
+
+    def recorrido_postorden(self) -> ListaEnlazada[V]:
+        """Recorre el árbol en orden: izquierda -> derecha -> raíz."""
+        resultado: ListaEnlazada[V] = ListaEnlazada()
+
+        def _postorden_rec(nodo: Optional[_NodoBST[K, V]]) -> None:
+            # Caso base: rama vacía
+            if nodo is None:
+                return
+            # Caso recursivo: primero izquierda y derecha, al final el nodo actual
+            _postorden_rec(nodo.izquierdo)
+            _postorden_rec(nodo.derecho)
+            resultado.insertar_final(nodo.valor)
+
+        _postorden_rec(self._raiz)
+        return resultado
+
+    def recorrido_por_niveles(self) -> ListaEnlazada[V]:
+        """Recorre el árbol nivel por nivel (anchura) usando la Cola propia."""
+        resultado: ListaEnlazada[V] = ListaEnlazada()
+        if self._raiz is None:
+            return resultado
+
+        cola_nodos: cola[_NodoBST[K, V]] = cola()
+        cola_nodos.encolar(self._raiz)
+
+        while not cola_nodos.esta_vacia():
+            actual = cola_nodos.desencolar()
+            resultado.insertar_final(actual.valor)
+            if actual.izquierdo is not None:
+                cola_nodos.encolar(actual.izquierdo)
+            if actual.derecho is not None:
+                cola_nodos.encolar(actual.derecho)
+
+        return resultado
