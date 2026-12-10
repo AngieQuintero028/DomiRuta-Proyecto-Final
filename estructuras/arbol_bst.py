@@ -114,3 +114,44 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
             actual = actual.derecho
 
         return actual.valor
+
+    def altura(self) -> int:
+        """Retorna la altura del árbol de forma recursiva."""
+        # Recursión lineal: calcula la altura de ambos subárboles y toma el mayor + 1
+        def _altura_rec(nodo: Optional[_NodoBST[K, V]]) -> int:
+            # Caso base: un subárbol vacío no aporta niveles
+            if nodo is None:
+                return 0
+            # Caso recursivo: 1 por el nivel actual más la rama más profunda
+            izq = _altura_rec(nodo.izquierdo)
+            der = _altura_rec(nodo.derecho)
+            return 1 + (izq if izq > der else der)
+
+        return _altura_rec(self._raiz)
+
+    def contar_nodos(self) -> int:
+        """Retorna la cantidad total de nodos del árbol de forma recursiva."""
+        # Recursión lineal: suma el nodo actual más los subárboles izquierdo y derecho
+        def _contar_rec(nodo: Optional[_NodoBST[K, V]]) -> int:
+            # Caso base: rama vacía no tiene nodos
+            if nodo is None:
+                return 0
+            # Caso recursivo: cuenta este nodo (1) más los que haya a cada lado
+            return 1 + _contar_rec(nodo.izquierdo) + _contar_rec(nodo.derecho)
+
+        return _contar_rec(self._raiz)
+
+    def contar_hojas(self) -> int:
+        """Retorna la cantidad de nodos hoja (sin hijos) de forma recursiva."""
+        # Recursión lineal: revisa cada rama hasta encontrar nodos terminales
+        def _hojas_rec(nodo: Optional[_NodoBST[K, V]]) -> int:
+            # Caso base 1: rama vacía
+            if nodo is None:
+                return 0
+            # Caso base 2: no tiene hijo izquierdo ni derecho, entonces es hoja
+            if nodo.izquierdo is None and nodo.derecho is None:
+                return 1
+            # Caso recursivo: suma las hojas encontradas en ambos lados
+            return _hojas_rec(nodo.izquierdo) + _hojas_rec(nodo.derecho)
+
+        return _hojas_rec(self._raiz)
