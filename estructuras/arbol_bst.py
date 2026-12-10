@@ -87,3 +87,30 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
 
         _rango_rec(self._raiz)  # Iniciamos desde la raíz
         return encontrados  # Devolvemos todos los elementos encontrados en orden
+
+    def minimo(self) -> Optional[V]:
+        """Retorna el valor asociado a la clave menor del árbol, o None si está vacío."""
+        # Empezamos desde la raíz; si no hay raíz, el árbol está vacío
+        
+        actual = self._raiz
+        if actual is None:
+            return None
+
+        # Bajamos siempre a la izquierda porque ahí están las claves menores
+        while actual.izquierdo is not None:
+            actual = actual.izquierdo
+
+        return actual.valor
+
+    def maximo(self) -> Optional[V]:
+        """Retorna el valor asociado a la clave mayor del árbol, o None si está vacío."""
+        # Empezamos desde la raíz; si no hay raíz, el árbol está vacío
+        actual = self._raiz
+        if actual is None:
+            return None
+
+        # Bajamos siempre a la derecha porque ahí están las claves mayores
+        while actual.derecho is not None:
+            actual = actual.derecho
+
+        return actual.valor
