@@ -1,16 +1,15 @@
 from typing import Generic, List, Optional, Tuple, TypeVar
-from estructuras.lista_enlazada import ListaEnlazada # Reutilizamos ListaEnlazada para encadenar colisiones
+from estructuras.lista_enlazada import ListaEnlazada 
+K = TypeVar("K")
+V = TypeVar("V")
 
-K = TypeVar("K") # Tipo generico para la clave (por ejemplo, str o int)
-V = TypeVar("V") # Tipo generico para el valor asociado a la clave
-
-class tablahash(Generic[K, V]): # Tabla Hash generica con resolucion de colisiones por encadenamiento
+class tablahash(Generic[K, V]):
     """
     Tabla hash con encadenamiento en listas enlazadas y redimensionamiento automatico
 
     """
     def __init__(self, capacidad_inicial: int = 11): # Constructor con capacidad inicial prima (11)
-        if capacidad_inicial <= 0: # Validamos que la capacidad sea positiva
+        if capacidad_inicial <= 0:
             raise ValueError("La capacidad inicial debe ser mayor que 0")
         self._capacidad: int = capacidad_inicial # Cantidad total de casillas (buckets) disponibles
         self._tamano: int = 0 # Cantidad total de pares (clave, valor) almacenados
@@ -49,7 +48,7 @@ class tablahash(Generic[K, V]): # Tabla Hash generica con resolucion de colision
             ListaEnlazada() for _ in range(self._capacidad)  # Cada nueva casilla inicia con su ListaEnlazada
         ]
         for bucket in buckets_anteriores:  # Recorremos cada bucket anterior
-            actual = bucket._cabeza  # Empezamos desde la cabeza de la ListaEnlazada del bucket
+            actual = bucket.cabeza  # Empezamos desde la cabeza de la ListaEnlazada del bucket
             while actual is not None:  # Recorremos todos los nodos de esa lista
                 clave, valor = actual.dato  # Desempaquetamos la tupla (clave, valor)
                 self.insertar(clave, valor)  # Reinsertamos en la tabla ya con la nueva capacidad
@@ -58,7 +57,7 @@ class tablahash(Generic[K, V]): # Tabla Hash generica con resolucion de colision
     def insertar(self, clave: K, valor: V) -> None:  # Inserta un par (clave, valor) o actualiza si la clave ya existe
         indice = self._hash(clave)  # Calculamos el índice del bucket correspondiente
         bucket = self._buckets[indice]  # Obtenemos la ListaEnlazada en ese índice
-        actual = bucket._cabeza  # Empezamos a recorrer los elementos encadenados
+        actual = bucket.cabeza  # Empezamos a recorrer los elementos encadenados
         while actual is not None:  # Buscamos si la clave ya está guardada
             clave_existente, _ = actual.dato  # Tomamos la clave del nodo actual
             if clave_existente == clave:  # Si encontramos la misma clave
@@ -77,7 +76,7 @@ class tablahash(Generic[K, V]): # Tabla Hash generica con resolucion de colision
     def obtener(self, clave: K) -> V:  # Devuelve el valor asociado a una clave
         indice = self._hash(clave)  # Calculamos el índice del bucket
         bucket = self._buckets[indice]  # Obtenemos la ListaEnlazada de ese bucket
-        actual = bucket._cabeza  # Empezamos en el primer nodo
+        actual = bucket.cabeza  # Empezamos en el primer nodo
         while actual is not None:  # Recorremos la lista del bucket
             clave_existente, valor_existente = actual.dato  # Desempaquetamos (clave, valor)
             if clave_existente == clave:  # Si coincide la clave buscada
@@ -88,13 +87,13 @@ class tablahash(Generic[K, V]): # Tabla Hash generica con resolucion de colision
     def eliminar(self, clave: K) -> V:  # Elimina una clave de la tabla y retorna su valor
         indice = self._hash(clave)  # Calculamos el índice del bucket
         bucket = self._buckets[indice]  # Obtenemos la ListaEnlazada del bucket
-        actual = bucket._cabeza  # Empezamos en la cabeza
+        actual = bucket.cabeza  # Empezamos en la cabeza
         anterior = None  # Guardará el nodo anterior para poder desenlazar
         while actual is not None:  # Recorremos los nodos del bucket
             clave_existente, valor_existente = actual.dato  # Obtenemos clave y valor
             if clave_existente == clave:  # Si encontramos la clave a eliminar
                 if anterior is None:  # Si el nodo estaba al inicio de la lista
-                    bucket._cabeza = actual.siguiente  # La nueva cabeza es el siguiente nodo
+                    bucket.cabeza = actual.siguiente  # La nueva cabeza es el siguiente nodo
                 else:  # Si estaba en medio o al final
                     anterior.siguiente = actual.siguiente  # Saltamos el nodo actual en el enlace
                 self._tamano -= 1  # Reducimos en 1 el tamaño de la tabla

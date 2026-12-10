@@ -27,7 +27,7 @@ class ColaPrioridad(Generic[T]): # Cola donde los urgentes salen primeros y se r
             self._normales.encolar(dato) # Se envia al final de la cola de normales
 
     def desencolar(self) -> T: # Extrae y devuelve el siguiente elemento a atender
-        if not self._urgentes.desencolar(): # Primero verificamos si hay elementos urgentes pendientes
+        if not self._urgentes.esta_vacia(): # Primero verificamos si hay elementos urgentes pendientes
             return self._urgentes.desencolar() # Sale el urgente que llego primero
         if not self._normales.esta_vacia(): # Si no hay urgentes, pasamos a la cola de los normales
             return self._normales.desencolar() # Sale el normal que llego primero

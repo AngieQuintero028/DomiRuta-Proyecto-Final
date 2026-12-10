@@ -1,6 +1,6 @@
 from typing import Generic, List, Optional, Tuple, TypeVar
 from estructuras.arbol_bst import ArbolBST
-from estructuras.tabla_hash import TablaHash
+from estructuras.tabla_hash import tablahash
 
 K = TypeVar("K")
 V = TypeVar("V")
@@ -10,7 +10,7 @@ class DirectorioClientes(Generic[K, V]):
     """Combina TablaHash para acceso rápido y ArbolBST para consultas ordenadas."""
 
     def __init__(self) -> None:
-        self._por_clave: TablaHash[K, V] = TablaHash()
+        self._por_clave: tablahash[K, V] = tablahash()
         self._ordenado: ArbolBST[K, V] = ArbolBST()
 
     def esta_vacio(self) -> bool:
