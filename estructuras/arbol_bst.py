@@ -208,3 +208,47 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
                 cola_nodos.encolar(actual.derecho)
 
         return resultado
+
+    def eliminar(self, clave: K) -> bool:
+        """Elimina un nodo por clave cubriendo: sin hijos, un hijo y dos hijos."""
+        eliminado = False
+
+        def _minimo_nodo(nodo: _NodoBST[K, V]) -> _NodoBST[K, V]:
+            # Baja por la izquierda hasta el nodo con menor clave de la rama
+            actual = nodo
+            while actual.izquierdo is not None:
+                actual = actual.izquierdo
+            return actual
+
+        def _eliminar_rec(nodo: Optional[_NodoBST[K, V]], c: K) -> Optional[_NodoBST[K, V]]:
+            nonlocal eliminado
+            # Caso base: no se encontró la clave en esta rama
+            if nodo is None:
+                return None
+
+            if c < nodo.clave:
+                nodo.izquierdo = _eliminar_rec(nodo.izquierdo, c)
+            elif c > nodo.clave:
+                nodo.derecho = _eliminar_rec(nodo.derecho, c)
+            else:
+                eliminado = True
+                # Caso 1: nodo sin hijos (hoja)
+                if nodo.izquierdo is None and nodo.derecho is None:
+                    return None
+                # Caso 2: un solo hijo (izquierdo o derecho)
+                if nodo.izquierdo is None:
+                    return nodo.derecho
+                if nodo.derecho is None:
+                    return nodo.izquierdo
+                # Caso 3: dos hijos -> reemplaza con el sucesor inorden (menor de la derecha)
+                sucesor = _minimo_nodo(nodo.derecho)
+                nodo.clave = sucesor.clave
+                nodo.valor = sucesor.valor
+                nodo.derecho = _eliminar_rec(nodo.derecho, sucesor.clave)
+
+            return nodo
+
+        self._raiz = _eliminar_rec(self._raiz, clave)
+        if eliminado:
+            self._tamano -= 1
+        return eliminado
