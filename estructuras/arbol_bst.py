@@ -1,6 +1,6 @@
 from estructuras.cola import cola
 from estructuras.lista_enlazada import ListaEnlazada
-from typing import Any, Callable, Generic, List, Optional, Tuple, TypeVar  # Tipos para claridad y flexibilidad
+from typing import Generic, Optional, TypeVar  # Tipos para claridad y flexibilidad
 
 K = TypeVar("K")  # Tipo genérico para la clave de ordenamiento (por ejemplo, int o str)
 V = TypeVar("V")  # Tipo genérico para el valor asociado a la clave
@@ -14,6 +14,13 @@ class _NodoBST(Generic[K, V]):  # Clase auxiliar privada para cada nodo del árb
         self.valor: V = valor  
         self.izquierdo: Optional["_NodoBST[K, V]"] = None  # Subárbol con claves menores
         self.derecho: Optional["_NodoBST[K, V]"] = None  # Subárbol con claves mayores
+
+class _ParClaveValor(Generic[K, V]):
+    """Representa un par (clave, valor) sin usar tuplas nativas."""
+
+    def __init__(self, clave: K, valor: V) -> None:
+        self.clave: K = clave
+        self.valor: V = valor
 
 
 class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
@@ -59,23 +66,27 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
 
         return _buscar_rec(self._raiz, clave)  # Iniciamos la búsqueda desde la raíz
 
-    def recorrido_inorden(self) -> List[Tuple[K, V]]:  # Devuelve los pares (clave, valor) ordenados de menor a mayor
-        resultado: List[Tuple[K, V]] = []  # Lista donde iremos acumulando el recorrido ordenado
-
+    def recorrido_inorden(self) -> ListaEnlazada[_ParClaveValor[K, V]]:
+        """Devuelve los pares clave-valor ordenados de menor a mayor en una ListaEnlazada."""
+        # Recorre izquierda -> raíz -> derecha manteniendo el orden ascendente de claves
+        resultado: ListaEnlazada[_ParClaveValor[K, V]] = ListaEnlazada()
+ 
         def _inorden_rec(nodo: Optional[_NodoBST[K, V]]) -> None:  # Recorrido izquierda -> raíz -> derecha
             if nodo is None:  # Caso base: rama vacía
                 return  # Terminamos esta llamada recursiva
             _inorden_rec(nodo.izquierdo)  # 1. Visitamos primero todo el subárbol izquierdo (menores)
-            resultado.append((nodo.clave, nodo.valor))  # 2. Registramos el nodo actual
+            resultado.insertar_final(_ParClaveValor(nodo.clave, nodo.valor))
             _inorden_rec(nodo.derecho)  # 3. Visitamos luego todo el subárbol derecho (mayores)
 
         _inorden_rec(self._raiz)  # Empezamos el recorrido desde la raíz
         return resultado  # Devolvemos la lista ordenada
 
-    def buscar_rango(self, minimo: K, maximo: K) -> List[Tuple[K, V]]:  # Obtiene pares cuya clave esté en [minimo, maximo]
+    def buscar_rango(self, minimo: K, maximo: K) -> ListaEnlazada[_ParClaveValor[K, V]]:
+        """Obtiene los pares cuya clave esté en [minimo, maximo] con poda recursiva."""
         if minimo > maximo:  # Validamos que el rango tenga sentido
             raise ValueError("El límite mínimo no puede ser mayor que el límite máximo.")  # Lanzamos error si está invertido
-        encontrados: List[Tuple[K, V]] = []  # Lista con los elementos que caen dentro del rango
+       
+        encontrados: ListaEnlazada[_ParClaveValor[K, V]] = ListaEnlazada()  # Lista con los elementos que caen dentro del rango
 
         def _rango_rec(nodo: Optional[_NodoBST[K, V]]) -> None:  # Recorrido ordenado con poda por rango
             if nodo is None:  # Caso base: rama vacía
@@ -83,7 +94,7 @@ class ArbolBST(Generic[K, V]):  # Árbol Binario de Búsqueda genérico
             if nodo.clave > minimo:  # Solo vale la pena ir a la izquierda si aún puede haber claves >= minimo
                 _rango_rec(nodo.izquierdo)  # Exploramos subárbol izquierdo
             if minimo <= nodo.clave <= maximo:  # Verificamos si la clave actual está dentro del rango
-                encontrados.append((nodo.clave, nodo.valor))  # Agregamos el par al resultado
+                encontrados.insertar_final(_ParClaveValor(nodo.clave, nodo.valor))  # Guardamos el par clave-valor
             if nodo.clave < maximo:  # Solo vale la pena ir a la derecha si aún puede haber claves <= maximo
                 _rango_rec(nodo.derecho)  # Exploramos subárbol derecho
 
