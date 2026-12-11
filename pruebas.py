@@ -5,7 +5,7 @@ from estructuras.lista_enlazada import ListaEnlazada
 from estructuras.pila import pila
 from estructuras.tabla_hash import tablahash
 from servicios.gestor_domiruta import GestorDomiRuta
-from estructuras.directorio_clientes import DirectorioClientes
+from servicios.directorio_clientes import DirectorioClientes
 
 
 def prueba_lista_enlazada() -> None:
@@ -69,14 +69,32 @@ def prueba_pila_hash_bst_y_directorio() -> None:
     arbol.insertar(10, "Diez")
     arbol.insertar(30, "Treinta")
     assert arbol.buscar(10) == "Diez"
-    assert [clave for clave, _ in arbol.recorrido_inorden()] == [10, 20, 30]
-    assert [clave for clave, _ in arbol.buscar_rango(10, 25)] == [10, 20]
+    recorrido = arbol.recorrido_inorden()
+    nodo_1 = recorrido.cabeza
+    nodo_2 = nodo_1.siguiente if nodo_1 is not None else None
+    nodo_3 = nodo_2.siguiente if nodo_2 is not None else None
+    assert nodo_1 is not None and nodo_1.dato.clave == 10
+    assert nodo_2 is not None and nodo_2.dato.clave == 20
+    assert nodo_3 is not None and nodo_3.dato.clave == 30
+    assert nodo_3.siguiente is None
+
+    rango = arbol.buscar_rango(10, 25)
+    r_1 = rango.cabeza
+    r_2 = r_1.siguiente if r_1 is not None else None
+    assert r_1 is not None and r_1.dato.clave == 10
+    assert r_2 is not None and r_2.dato.clave == 20
+    assert r_2.siguiente is None
 
     directorio: DirectorioClientes[str, str] = DirectorioClientes()
     directorio.registrar_cliente("002", "Ana")
     directorio.registrar_cliente("001", "Luis")
     assert directorio.buscar_cliente("001") == "Luis"
-    assert [clave for clave, _ in directorio.listar_ordenado()] == ["001", "002"]
+    clientes = directorio.listar_ordenado()
+    c_1 = clientes.cabeza
+    c_2 = c_1.siguiente if c_1 is not None else None
+    assert c_1 is not None and c_1.dato == "Luis"
+    assert c_2 is not None and c_2.dato == "Ana"
+    assert c_2.siguiente is None
 
 def prueba_gestor() -> None:
     gestor: GestorDomiRuta[str] = GestorDomiRuta()
@@ -84,7 +102,8 @@ def prueba_gestor() -> None:
     gestor.registrar_elemento("P2", "Pedido Urgente", urgente=True)
     assert gestor.buscar_por_codigo("P2") == "Pedido Urgente"
     assert gestor.atender_siguiente() == "Pedido Urgente"
-    assert gestor.ultima_operacion()["accion"] == "atender"
+    ultima = gestor.ultima_operacion()
+    assert ultima is not None and ultima.accion == "atender"
 
 
 def ejecutar_todas_las_pruebas() -> None:

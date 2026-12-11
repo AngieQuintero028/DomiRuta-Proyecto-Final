@@ -1,4 +1,4 @@
-from estructuras.directorio_clientes import DirectorioClientes
+from servicios.directorio_clientes import DirectorioClientes
 from servicios.gestor_domiruta import GestorDomiRuta
 
 def mostrar_menu() -> None:
@@ -69,7 +69,7 @@ def ejecutar() -> None:
             else:
                 print(f"Ultima operacion: {ultima}")
 
-        elif opcion == "0":
+        elif opcion == "7":
             print("saliendo de DomiRuta...")
             break
 

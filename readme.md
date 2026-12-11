@@ -8,10 +8,10 @@ DomiRuta es un sistema en **Python** (sin librerías externas) diseñado para ge
 
 El proyecto se organiza en capas para que cada parte tenga una función clara:
 
-1. **`estructuras/`**: contiene las estructuras de datos básicas y avanzadas (listas, colas, pilas, tabla hash, árbol binario de búsqueda y directorio de clientes).
+1. **`estructuras/`**: contiene las estructuras de datos básicas y avanzadas (listas, colas, pilas, tabla hash y árbol binario de búsqueda).
 2. **`util/`**: contiene funciones recursivas para recorrer y procesar listas sin usar ciclos tradicionales.
 3. **`modelo/`**: representa los datos del dominio del proyecto (como clientes, pedidos y operaciones).
-4. **`servicios/`**: une las estructuras para registrar elementos, atender prioridades y llevar control de las acciones realizadas.
+4. **`servicios/`**: une las estructuras para administrar clientes (acceso rápido, eliminación sincronizada, listados ordenados y búsquedas por rango), registrar elementos, atender prioridades y llevar control de las acciones realizadas.
 
 ---
 
@@ -78,24 +78,29 @@ El proyecto se organiza en capas para que cada parte tenga una función clara:
   * `esta_vacia()` y `__len__()`: muestran el estado y cantidad de registros.
 
 ### 8. `ArbolBST` (`estructuras/arbol_bst.py`)
-* **¿Qué es?** Un **Árbol Binario de Búsqueda** donde los datos se organizan en forma de árbol para buscar y ordenar fácilmente.
+* **¿Qué es?** Un **Árbol Binario de Búsqueda** genérico donde los datos se organizan en forma de árbol para buscar, consultar por rango y recorrer fácilmente usando estructuras propias (`ListaEnlazada` y `cola`).
 * **¿Cómo funciona?** Cada nodo tiene como máximo dos hijos: a la **izquierda** van las claves menores y a la **derecha** las claves mayores.
 * **Funciones principales:**
-  * `insertar(clave, valor)`: ubica el dato en su rama izquierda o derecha según su clave.
-  * `buscar(clave)`: baja por la izquierda o derecha comparando claves hasta encontrar el dato.
-  * `recorrido_inorden()`: recorre izquierda, nodo actual y derecha para entregar todo ordenado de menor a mayor.
-  * `buscar_rango(minimo, maximo)`: devuelve los elementos cuya clave esté dentro del rango indicado, evitando revisar ramas que no aplican.
+  * `insertar(clave, valor)`: inserta el par en su rama izquierda o derecha según su clave, o actualiza el valor si la clave ya existe.
+  * `buscar(clave)`: baja por la izquierda o derecha comparando claves hasta encontrar el valor, o retorna `None` si no está.
+  * `eliminar(clave)`: elimina un nodo por clave resolviendo tres casos (hoja/sin hijos, un solo hijo y dos hijos mediante el sucesor inorden).
+  * `minimo()` y `maximo()`: retornan el valor asociado a la clave menor o mayor del árbol, o `None` si está vacío.
+  * `altura()`, `contar_nodos()` y `contar_hojas()`: calculan recursivamente la altura del árbol, el total de nodos y la cantidad de hojas.
+  * `recorrido_inorden()`: devuelve los pares clave-valor ordenados de menor a mayor en una `ListaEnlazada` de `_ParClaveValor`.
+  * `recorrido_preorden()`, `recorrido_postorden()` y `recorrido_por_niveles()`: devuelven los valores en `ListaEnlazada` recorriendo raíz-izquierda-derecha, izquierda-derecha-raíz o por anchura usando `cola`.
+  * `buscar_rango(minimo, maximo)`: devuelve en una `ListaEnlazada` los pares cuya clave esté dentro de `[minimo, maximo]`, podando ramas innecesarias
   * `esta_vacia()` y `__len__()`: revisan si está vacío y cuántos nodos tiene.
 
-### 9. `DirectorioClientes` (`estructuras/directorio_clientes.py`)
-* **¿Qué es?** Una clase que junta dos estructuras para aprovechar lo mejor de ambas al manejar clientes.
-* **¿Cómo funciona?** Guarda los clientes en una `TablaHash` (para encontrarlos rápido por clave) y al mismo tiempo en un `ArbolBST` (para listarlos en orden o buscar por rango).
+### 9. `DirectorioClientes` (`servicios/directorio_clientes.py`)
+* **¿Qué es?** Un servicio genérico que combina `tablahash` y `ArbolBST` para administrar clientes con acceso rápido por clave y consultas ordenadas usando `ListaEnlazada` sin colecciones nativas (`list` ni `tuple`).
+* **¿Cómo funciona?** Mantiene sincronizados los registros en `tablahash` (búsquedas y eliminaciones directas por clave) y en `ArbolBST` (recorridos ordenados y búsquedas por rango).
 * **Funciones principales:**
-  * `registrar_cliente(clave, cliente)`: guarda o actualiza el cliente en ambas estructuras.
-  * `buscar_cliente(clave)`: busca un cliente por su clave.
-  * `listar_ordenado()`: devuelve los clientes ordenados según su clave.
-  * `buscar_por_rango(minimo, maximo)`: consulta clientes dentro de un rango de claves.
-  * `esta_vacia()` y `__len__()`: indican si hay clientes registrados y cuántos son.
+  * `registrar_cliente(clave, cliente)`: inserta o actualiza el cliente tanto en `tablahash` como en `ArbolBST`.
+  * `buscar_cliente(clave)`: retorna el cliente asociado a la clave, o `None` si no existe.
+  * `eliminar_cliente(clave)`: elimina el cliente de ambas estructuras si existe y retorna `True`; si no está, retorna `False`
+  * `listar_ordenado()`: devuelve los clientes ordenados según su clave en una `ListaEnlazada`.
+  * `buscar_por_rango(minimo, maximo)`: devuelve en una `ListaEnlazada` los clientes cuya clave esté dentro de `[minimo, maximo]`.
+  * `esta_vacia()` y `__len__()`: indican si el directorio no tiene clientes y cuántos hay registrados.
 
 ### 10. `GestorDomiRuta` (`servicios/gestor_domiruta.py`)
 * **¿Qué es?** La clase coordinadora del servicio que conecta varias estructuras para operar en conjunto.
