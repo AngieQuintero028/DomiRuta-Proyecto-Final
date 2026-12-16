@@ -2,10 +2,13 @@ from estructuras.arbol_bst import ArbolBST
 from estructuras.cola import cola
 from estructuras.cola_prioridad import ColaPrioridad
 from estructuras.lista_enlazada import ListaEnlazada
+from estructuras.nodo import nodo
 from estructuras.pila import pila
 from estructuras.tabla_hash import tablahash
+from modelo.pedido import EstadoPedido, Pedido
 from servicios.gestor_domiruta import GestorDomiRuta
 from servicios.directorio_clientes import DirectorioClientes
+from util.recursion import invertir_lista
 
 
 def prueba_lista_enlazada() -> None:
@@ -105,12 +108,111 @@ def prueba_gestor() -> None:
     ultima = gestor.ultima_operacion()
     assert ultima is not None and ultima.accion == "atender"
 
+def _nodos_a_lista(cabeza) -> list:
+    valores = []
+    actual = cabeza
+    while actual is not None:
+        valores.append(actual.dato)
+        actual = actual.siguiente
+    return valores
+
+
+def _inorden_a_lista(arbol: ArbolBST) -> list:
+    claves = []
+    pares = arbol.recorrido_inorden()
+    actual = pares.cabeza
+    while actual is not None:
+        claves.append(actual.dato.clave)
+        actual = actual.siguiente
+    return claves
+
+
+def prueba_8_casos_rubrica() -> None:
+    # Caso 1: Eliminar de una lista vacía -> retorna False sin error
+    lista_vacia: ListaEnlazada[int] = ListaEnlazada()
+    assert lista_vacia.eliminar(1) is False
+
+    # Caso 2: Invertir recursivamente 1 -> 2 -> 3 -> 4 => 4 -> 3 -> 2 -> 1
+    n1, n2, n3, n4 = nodo(1), nodo(2), nodo(3), nodo(4)
+    n1.siguiente = n2
+    n2.siguiente = n3
+    n3.siguiente = n4
+    invertida = invertir_lista(n1)
+    assert _nodos_a_lista(invertida) == [4, 3, 2, 1]
+
+    # Caso 3: Crear pedido, cancelarlo y deshacer => vuelve a EN_ESPERA
+    pedido = Pedido(
+        id=10,
+        codigo_cliente=1,
+        descripcion="Entrega prueba",
+        valor=12000.0,
+        barrio_destino="Centro",
+        urgente=False,
+    )
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+    gestor_pedidos: GestorDomiRuta[Pedido] = GestorDomiRuta()
+    gestor_pedidos.cancelar_pedido(pedido)
+    assert pedido.estado == EstadoPedido.CANCELADO
+    gestor_pedidos.deshacer()
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+
+    # Caso 4: Encolar normal A, urgente B, normal C, urgente D y desencolar => B, D, A, C
+    cp: ColaPrioridad[str] = ColaPrioridad()
+    cp.encolar("A", urgente=False)
+    cp.encolar("B", urgente=True)
+    cp.encolar("C", urgente=False)
+    cp.encolar("D", urgente=True)
+    assert [cp.desencolar(), cp.desencolar(), cp.desencolar(), cp.desencolar()] == [
+        "B",
+        "D",
+        "A",
+        "C",
+    ]
+
+    # Caso 5: Insertar códigos 3, 14 y 25 en tabla hash (capacidad 11)
+    th_col: tablahash[int, str] = tablahash(capacidad_inicial=11)
+    for cod in (3, 14, 25):
+        th_col.insertar(cod, f"Cod_{cod}")
+    assert th_col.obtener(3) == "Cod_3"
+    assert th_col.obtener(14) == "Cod_14"
+    assert th_col.obtener(25) == "Cod_25"
+
+    # Caso 6: Insertar 12 elementos en tabla hash de capacidad 11 -> redimensiona y conserva datos
+    th_resize: tablahash[int, str] = tablahash(capacidad_inicial=11)
+    cap_antes = th_resize._capacidad
+    for i in range(1, 13):
+        th_resize.insertar(i, f"Elem_{i}")
+    assert th_resize._capacidad > cap_antes
+    assert len(th_resize) == 12
+    for i in range(1, 13):
+        assert th_resize.obtener(i) == f"Elem_{i}"
+
+    # Caso 7: Insertar en BST 50, 30, 70, 20, 40, 60, 80 y recorrer en inorden
+    bst: ArbolBST[int, str] = ArbolBST()
+    for k in [50, 30, 70, 20, 40, 60, 80]:
+        bst.insertar(k, str(k))
+    assert _inorden_a_lista(bst) == [20, 30, 40, 50, 60, 70, 80]
+
+    # Caso 8: Eliminar raíz 50 (dos hijos) y recorrer en inorden
+    assert bst.eliminar(50) is True
+    assert _inorden_a_lista(bst) == [20, 30, 40, 60, 70, 80]
+
 
 def ejecutar_todas_las_pruebas() -> None:
-    prueba_lista_enlazada()
-    prueba_cola_prioridad()
-    prueba_pila_hash_bst_y_directorio()
-    prueba_gestor()
+    casos = [
+        ("Lista enlazada", prueba_lista_enlazada),
+        ("Cola y cola de prioridad", prueba_cola_prioridad),
+        ("Pila, hash, BST y directorio", prueba_pila_hash_bst_y_directorio),
+        ("Gestor DomiRuta", prueba_gestor),
+        ("8 casos de la rúbrica", prueba_8_casos_rubrica),
+    ]
+    for nombre, fn in casos:
+        try:
+            fn()
+            print(f"[PASÓ] {nombre}")
+        except AssertionError as exc:
+            print(f"[FALLÓ] {nombre}: {exc}")
+            raise
     print("Todas las pruebas de DomiRuta pasaron con éxito.")
 
 

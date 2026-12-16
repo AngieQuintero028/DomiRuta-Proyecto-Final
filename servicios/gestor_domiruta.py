@@ -1,7 +1,9 @@
-from typing import Generic, Optional, TypeVar # Importamos tipos para hacer la clase flexible y tipada
+from typing import Any, Generic, Optional, TypeVar # Importamos tipos para hacer la clase flexible y tipada
 from estructuras.cola_prioridad import ColaPrioridad # Usamos ColaPrioridad para atender urgentes primero
 from estructuras.pila import pila  # Usamos Pila para guardar operaciones y permitir deshacer
 from estructuras.tabla_hash import tablahash # Usamos TablaHash para búsquedas rápidas por clave
+from modelo.operacion import Operacion 
+from modelo.pedido import EstadoPedido, Pedido
 
 T = TypeVar("T")  # Tipo genérico para elementos en el gestor (por ejemplo, pedidos o registros)
 
@@ -59,3 +61,30 @@ class GestorDomiRuta(Generic[T]):  # Clase coordinadora que conecta las estructu
         if self._historial.esta_vacia():  # Si no hay operaciones registradas aún
             return None  # Retornamos None
         return self._historial.cima()  # Miramos la cima de la pila sin desapilar
+
+    def cancelar_pedido(self, pedido: Pedido) -> None:
+        # Guardamos el estado que tenía el pedido antes de cancelarlo (ej. EN_ESPERA)
+        estado_previo = pedido.estado
+        # Cambiamos el estado actual del pedido a CANCELADO usando el Enum
+        pedido.estado = EstadoPedido.CANCELADO
+        # Apilamos en la pila (_historial) un objeto Operacion con todo lo necesario para deshacer
+        self._historial.apilar(
+            Operacion(
+                tipo="CANCELAR_PEDIDO",       # Identifica qué acción se hizo
+                dato_afectado=pedido,          # Referencia al pedido que cambió
+                estado_anterior=estado_previo, # Estado previo para poder restaurarlo
+            )
+        )
+
+    def deshacer(self) -> Optional[Any]:
+        # Si no hay operaciones en la pila, no hay nada que deshacer
+        if self._historial.esta_vacia():
+            return None
+        # Sacamos (desapilamos) la última operación registrada (principio LIFO: último en entrar, primero en salir)
+        ultima = self._historial.desapilar()
+        # Verificamos si fue una cancelación de pedido para restaurar su estado anterior
+        if isinstance(ultima, Operacion) and ultima.tipo == "CANCELAR_PEDIDO":
+            ultima.dato_afectado.estado = ultima.estado_anterior
+            return ultima.dato_afectado
+        # Si era otro tipo de operación, devolvemos lo desapilado
+        return ultima
