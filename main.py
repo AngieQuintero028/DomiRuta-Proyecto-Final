@@ -11,6 +11,9 @@ def mostrar_menu() -> None:
     print("6. Ver ultima operacion") 
     print("7. Salir")
 
+def pausar() -> None:
+    input("\nPresiona Enter para volver al menu.")
+
 def ejecutar() -> None:
     directorio: DirectorioClientes[str, str] = DirectorioClientes()
     gestor: GestorDomiRuta[str] = GestorDomiRuta()
@@ -27,6 +30,7 @@ def ejecutar() -> None:
                 print("Cliente registrado correctamente.")
             else:
                 print("Cliente no encontrado.")
+            pausar()
 
         elif opcion == "2":
             codigo = input("Codigo a buscar: ").strip()
@@ -35,6 +39,7 @@ def ejecutar() -> None:
                 print(f"Cliente encontrado: {encontrado}")
             else:
                 print("Cliente no encontrado.")
+            pausar()
 
         elif opcion == "3":
             clientes = directorio.listar_ordenado()
@@ -42,8 +47,12 @@ def ejecutar() -> None:
                 print("No hay clientes registrados")
             else:
                 print("Clientes ordenados por codigo:")
-                for clave, valor in clientes:
-                    print(f" - {clave}: {valor}")
+                clientes = directorio.listar_ordenado()
+                actual = clientes.cabeza
+                while actual is not None:
+                    print(actual.dato)
+                    actual = actual.siguiente
+            pausar()
 
         elif opcion == "4":
             codigo = input("Codigo del pedido/elemento: ").strip()
@@ -54,6 +63,7 @@ def ejecutar() -> None:
                 print("Elemento registrado y enviado a la cola de prioridad.")
             else:
                 print("Codigo y descripcion son obligatorios")
+            pausar()
 
         elif opcion == "5":
             try:
@@ -61,14 +71,19 @@ def ejecutar() -> None:
                 print(f"Atendiendo: {atendido}")
             except IndexError:
                 print("No hay elementos pendientes por atender.")
+            pausar()
 
         elif opcion == "6":
             ultima = gestor.ultima_operacion()
             if ultima is None:
                 print("Aun no hay operaciones registradas")
             else:
-                print(f"Ultima operacion: {ultima}")
-
+                print(
+                    f"Ultima operacion -> accion: {ultima.accion}, "
+                    f"codigo: {ultima.codigo}, urgente: {ultima.urgente}, elemento: {ultima.elemento}"
+                )
+            pausar()
+            
         elif opcion == "7":
             print("saliendo de DomiRuta...")
             break
