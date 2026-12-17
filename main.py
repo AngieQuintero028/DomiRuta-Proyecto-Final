@@ -50,7 +50,11 @@ def ejecutar() -> None:
                 clientes = directorio.listar_ordenado()
                 actual = clientes.cabeza
                 while actual is not None:
-                    print(actual.dato)
+                    # Si actual.dato ya es un objeto Cliente, usa actual.dato.codigo y actual.dato.nombre
+                    if hasattr(actual.dato, "codigo") and hasattr(actual.dato, "nombre"):
+                        print(f"Codigo: {actual.dato.codigo} - {actual.dato.nombre}")
+                    else:
+                        print(f"Cliente: {actual.dato}")
                     actual = actual.siguiente
             pausar()
 
@@ -77,11 +81,13 @@ def ejecutar() -> None:
             ultima = gestor.ultima_operacion()
             if ultima is None:
                 print("Aun no hay operaciones registradas")
+            elif ultima.accion == "atender":
+                print(f"Ultima operacion -> accion: {ultima.accion}, elemento: {ultima.elemento}")
             else:
                 print(
                     f"Ultima operacion -> accion: {ultima.accion}, "
                     f"codigo: {ultima.codigo}, urgente: {ultima.urgente}, elemento: {ultima.elemento}"
-                )
+        )
             pausar()
             
         elif opcion == "7":
